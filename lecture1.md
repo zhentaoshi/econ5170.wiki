@@ -1,10 +1,3 @@
----
-title: "Lecture 1: Basic R"
-author: "Zhentao Shi"
-date: Jan 25, 2016
-output: pdf_document
----
-
 ### Basic
 
 * help system: `?`, '??'. eg. `?seq`, `??sequence`
@@ -28,9 +21,9 @@ print(logi_12)
 
 
 
-### Arrays 
+### Arrays
 
-* array arithematic. elementwise. 
+* array arithematic. elementwise.
 * `%*%`, `solve`, `eigen`
 * matrix
 
@@ -51,7 +44,7 @@ X = cbind( 1, rnorm(n) ) # you can try this line. See what is the difference.
 Y = X %*% b0 + e
 
 # OLS estimation
-bhat = solve( t(X) %*% X, t(X)%*% Y ) 
+bhat = solve( t(X) %*% X, t(X)%*% Y )
 
 # plot
 plot( y = Y, x = X[,2], xlab = "X", ylab = "Y", main = "regression")
@@ -65,7 +58,7 @@ bhat2 = bhat[2] # parameter we want to test
 e_hat = Y - X %*% bhat
 sigma_hat_square = sum(e_hat^2)/ (n-2)
 sig_B = solve( t(X) %*% X  ) * sigma_hat_square
-t_value_2 = ( bhat2 - b0[2]) / sqrt( sig_B[2,2] ) 
+t_value_2 = ( bhat2 - b0[2]) / sqrt( sig_B[2,2] )
 print(t_value_2)
 
 ```
@@ -82,7 +75,7 @@ print(t_value_2)
 
 example
 ```{r eval=FALSE}
-HEX = read.csv("http://ichart.finance.yahoo.com/table.csv?s=0388.HK") 
+HEX = read.csv("http://ichart.finance.yahoo.com/table.csv?s=0388.HK")
 print(head(HEX))
 write.csv(HEX, file = "HEX.csv")
 ```
@@ -91,7 +84,7 @@ write.csv(HEX, file = "HEX.csv")
 
 * `p`, `d`, `q`, `r`
 
-example: 
+example:
 
 1. plot the density of $\chi^2(3)$ over `x_axis = seq(0.01, 15, by = 0.01)`
 2. generate 1000 observations for the above distribution. plot the kernel density.
@@ -121,7 +114,7 @@ example: given a sample, calculate the 95% two-sided asymptotic confidence inter
 
 CI = function(x){
   # x is a vector of random variables
-  
+
   n = length(x)
   mu = mean(x)
   sig = sd(x)
@@ -160,4 +153,3 @@ print(pts1)
 
 ### Statistical models
 * `lm(y~x, data = )`
-

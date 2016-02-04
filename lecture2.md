@@ -1,13 +1,3 @@
----
-title: "Lecture 2: Advanced R"
-author: Zhentao Shi
-date: Feb 1, 2016
-output: 
-  html_document: 
-    keep_md: yes
----
-
-
 # Git
 
 References
@@ -41,7 +31,7 @@ Remote
 
 ## Packages
 
-An initial installation of R is small, but R has an extensive system of add-on packages. A package can be installed and invoked by 
+An initial installation of R is small, but R has an extensive system of add-on packages. A package can be installed and invoked by
 ```{r,eval=FALSE}
 install.packages("package_name")
 library(package_name)
@@ -54,9 +44,9 @@ library(foreach)
 library(doParallel)
 ```
 
-## Speed 
+## Speed
 
-Mathematically equivalent though, different calculation methods perform very differently in terms of computational speed. 
+Mathematically equivalent though, different calculation methods perform very differently in terms of computational speed.
 
 example: calculate the heteroskedastic-robust variance for the OLS regression of a linear probability model. The difficult part is $\sum_{i=1}^n e_i^2 x_i x_i'$. We propose four ways.
 
@@ -76,29 +66,29 @@ set.seed(111)
 n = 50; Rep = 1000;  # 'Matrix' is slow,  'matrix' is quick, adding is OK
 
 for (opt in 1:4){
-  
+
   pts0 = Sys.time()
-  
+
   for (iter in 1:Rep){
     # set the parameters
     b0 = matrix( c(-1,1), nrow = 2 )
-    
+
     # generate the data
     e = rnorm(n)
-    X = cbind( 1, rnorm(n) ) 
-    Y = (X %*% b0 + e >=0 ) 
-    # note that in this regression b0 is not converge to b0 
+    X = cbind( 1, rnorm(n) )
+    Y = (X %*% b0 + e >=0 )
+    # note that in this regression b0 is not converge to b0
     # because the model is changed.
-    
+
     # OLS estimation
-    bhat = solve( t(X) %*% X, t(X)%*% Y ) 
-        
+    bhat = solve( t(X) %*% X, t(X)%*% Y )
+
     # calculate the t-value
     bhat2 = bhat[2] # parameter we want to test
     e_hat = Y - X %*% bhat
-    
+
     XXe2 = matrix(0, nrow = 2, ncol = 2)
-    
+
     if (opt == 1){
       for ( i in 1:n){
         XXe2 = XXe2 + e_hat[i]^2 * X[i,] %*% t(X[i,])
@@ -114,19 +104,19 @@ for (opt in 1:4){
     } else if (opt == 4)  {
       Xe = X * e
       XXe2 = t(Xe) %*% Xe
-    } 
-    
-    
+    }
+
+
     XX_inv = solve( t(X) %*% X  )
-    sig_B =  XX_inv %*% XXe2 %*% XX_inv 
+    sig_B =  XX_inv %*% XXe2 %*% XX_inv
   }
-  cat("n = ", n, ", Rep = ", Rep, ", opt = ", opt, ", 
+  cat("n = ", n, ", Rep = ", Rep, ", opt = ", opt, ",
   time = ", Sys.time() - pts0, "\n")
 }
 ```
 
 ## Efficient loop
-[`plyr`](http://plyr.had.co.nz/) is an R package developed by [Hadley Wickham](http://had.co.nz/). 
+[`plyr`](http://plyr.had.co.nz/) is an R package developed by [Hadley Wickham](http://had.co.nz/).
 
 
 example: calculate the empirical coverage probability of a poisson distribution of degree of freedom 2.
@@ -134,7 +124,7 @@ example: calculate the empirical coverage probability of a poisson distribution 
 ```{r}
 CI = function(x){ # construct confidence interval
   # x is a vector of random variables
-  
+
   n = length(x)
   mu = mean(x)
   sig = sd(x)
@@ -179,7 +169,7 @@ capture = function(i){
 
 
 pts0 = Sys.time() # check time
-out = ldply( .data = 1:Rep, .fun = capture ) 
+out = ldply( .data = 1:Rep, .fun = capture )
 cat( "empirical coverage probability = ", mean(out$V1), "\n") # empirical size
 pts1 = Sys.time() - pts0 # check time elapse
 print(pts1)
@@ -201,9 +191,9 @@ registerDoParallel() # opens other CPUs
 l_ply(.data = 1:10,
       .fun = myfunction,
       .parallel = TRUE,
-      .paropts = list( .packages = package.list, 
+      .paropts = list( .packages = package.list,
         .export = ls(envir=globalenv() ) )
-) 
+)
 ```
 
 In this comparative example, we try
@@ -226,7 +216,7 @@ The code below shows a different story. Each loop takes more time, which dominat
 Rep = 200
 sample_size = 2000000
 pts0 = Sys.time() # check time
-out = ldply(.data = 1:Rep, .fun = capture, .parallel = FALSE) 
+out = ldply(.data = 1:Rep, .fun = capture, .parallel = FALSE)
 cat( "empirical coverage probability = ", mean(out$V1), "\n") # empirical size
 pts1 = Sys.time() - pts0 # check time elapse
 print(pts1)
@@ -234,7 +224,7 @@ print(pts1)
 # compare to the parallel version
 pts0 = Sys.time() # check time
 out = ldply(.data = 1:Rep, .fun = capture, .parallel = TRUE,
-            .paropts = list(.export = ls(envir=globalenv() )) ) 
+            .paropts = list(.export = ls(envir=globalenv() )) )
 cat( "empirical coverage probability = ", mean(out$V1), "\n") # empirical size
 pts1 = Sys.time() - pts0 # check time elapse
 print(pts1)
